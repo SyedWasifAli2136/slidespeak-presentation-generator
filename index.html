@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SlideSpeak Presentation Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px dashed #ddd;
+        }
+
+        .section-title {
+            font-size: 18px;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 15px;
+            background: white;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .file-upload-label:hover {
+            background: #f0f4ff;
+            border-color: #5568d3;
+        }
+
+        .file-name {
+            margin-top: 10px;
+            padding: 8px;
+            background: #e8eaf6;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #333;
+            display: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .status-box.info {
+            background: #e3f2fd;
+            color: #1976d2;
+            border-left: 4px solid #1976d2;
+            display: block;
+        }
+
+        .status-box.success {
+            background: #e8f5e9;
+            color: #388e3c;
+            border-left: 4px solid #388e3c;
+            display: block;
+        }
+
+        .status-box.error {
+            background: #ffebee;
+            color: #d32f2f;
+            border-left: 4px solid #d32f2f;
+            display: block;
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 20px;
+            background: #4caf50;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .download-link:hover {
+            background: #45a049;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .small-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .replacement-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        /* Checkbox styles for data sources */
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 10px 0;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .checkbox-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .checkbox-item input[type="checkbox"]:checked + label {
+            color: #667eea;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            .row {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 SlideSpeak Presentation Generator</h1>
+        <p class="subtitle">Create AI-powered presentations in seconds</p>
+
+        <!-- Upload Section -->
+        <div class="section">
+            <div class="section-title">📄 Step 1: Upload Document (Optional)</div>
+            <div class="form-group">
+                <div class="file-upload">
+                    <input type="file" id="fileInput" accept=".ppt,.pptx,.pdf,.doc,.docx">
+                    <label for="fileInput" class="file-upload-label">
+                        📁 Click to upload document (PPT, PDF, DOCX)
+                    </label>
+                    <div class="file-name" id="fileName"></div>
+                </div>
+            </div>
+            <button class="btn btn-primary" id="uploadBtn" disabled>
+                Upload Document
+            </button>
+            <div class="status-box" id="uploadStatus"></div>
+        </div>
+
+        <!-- Generate Section -->
+        <div class="section">
+            <div class="section-title">✨ Step 2: Generate Presentation</div>
+            
+            <div class="form-group">
+                <label for="topic">Topic / Prompt *</label>
+                <textarea id="topic" placeholder="E.g., Generate a presentation about climate change solutions" required></textarea>
+                <p class="small-text">Describe what you want the presentation to be about</p>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label for="language">Language</label>
+                    <select id="language">
+                        <option value="ORIGINAL">Original</option>
+                        <option value="English" selected>English</option>
+                        <option value="Arabic">Arabic</option>
+                        <option value="Spanish">Spanish</option>
+                        <option value="French">French</option>
+                        <option value="German">German</option>
+                        <option value="Chinese">Chinese</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="slides">Number of Slides</label>
+                    <input type="number" id="slides" placeholder="Leave empty for AI to decide" min="1" max="50">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label for="tone">Tone</label>
+                    <select id="tone">
+                        <option value="default" selected>Default</option>
+                        <option value="casual">Casual</option>
+                        <option value="professional">Professional</option>
+                        <option value="funny">Funny</option>
+                        <option value="educational">Educational</option>
+                        <option value="sales_pitch">Sales Pitch</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="verbosity">Verbosity</label>
+                    <select id="verbosity">
+                        <option value="concise">Concise</option>
+                        <option value="standard" selected>Standard</option>
+                        <option value="text-heavy">Text-Heavy</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="instructions">Additional Instructions (Optional)</label>
+                <textarea id="instructions" placeholder="E.g., Focus on statistics, include case studies, make it suitable for executives"></textarea>
+            </div>
+
+            <!-- NEW: Data Source Selection -->
+            <div class="form-group">
+                <label>Data Source (Optional)</label>
+                <p class="small-text">Select one or multiple sources for the presentation content</p>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="source-wikipedia" value="Wikipedia.com">
+                        <label for="source-wikipedia">Wikipedia</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="source-scholar" value="Google Scholar">
+                        <label for="source-scholar">Google Scholar</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="source-britannica" value="Britannica">
+                        <label for="source-britannica">Britannica</label>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="generateBtn">
+                Generate Presentation
+            </button>
+            <div class="status-box" id="generateStatus"></div>
+        </div>
+
+        <!-- Edit Section -->
+        <div class="section">
+            <div class="section-title">✏️ Step 3: Edit Existing Presentation</div>
+            
+            <div class="form-group">
+                <label>Upload Existing PPTX File</label>
+                <div class="file-upload">
+                    <input type="file" id="editFileInput" accept=".pptx">
+                    <label for="editFileInput" class="file-upload-label">
+                        📁 Click to upload PPTX file to edit
+                    </label>
+                    <div class="file-name" id="editFileName"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Shape Replacements</label>
+                <p class="small-text">Add shapes to replace (shape_name must match exactly as in PowerPoint)</p>
+                <div id="replacementsContainer">
+                    <div class="replacement-item">
+                        <input type="text" class="shape-name" placeholder="Shape Name (e.g., TARGET_TITLE)" style="width: 48%; display: inline-block; margin-right: 2%;">
+                        <input type="text" class="shape-content" placeholder="New Content" style="width: 48%; display: inline-block;">
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="addReplacementBtn" style="margin-top: 10px; width: auto; padding: 8px 20px; font-size: 14px;">
+                    + Add Another Replacement
+                </button>
+            </div>
+
+            <button class="btn btn-primary" id="editBtn">
+                Edit Presentation
+            </button>
+            <div class="status-box" id="editStatus"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_KEY = 'YOUR_API_KEY_HERE'; // Replace with your actual API key
+        const BASE_URL = 'https://api.slidespeak.co/api/v1';
+
+        let uploadedDocumentUuid = null;
+
+        // File upload handling
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadStatus = document.getElementById('uploadStatus');
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                fileName.textContent = `Selected: ${file.name}`;
+                fileName.style.display = 'block';
+                uploadBtn.disabled = false;
+            } else {
+                fileName.style.display = 'none';
+                uploadBtn.disabled = true;
+            }
+        });
+
+        // Upload document
+        uploadBtn.addEventListener('click', async () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<span class="spinner"></span>Uploading...';
+            showStatus(uploadStatus, 'info', 'Uploading document...');
+
+            try {
+                const formData = new FormData();
+                const mimeType = getMimeType(file.name);
+                formData.append('file', file);
+
+                const response = await fetch(`${BASE_URL}/document/upload`, {
+                    method: 'POST',
+                    headers: {
+                        'X-API-Key': API_KEY
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.uuid) {
+                    uploadedDocumentUuid = data.uuid;
+                    showStatus(uploadStatus, 'success', `✅ Document uploaded successfully! UUID: ${data.uuid}`);
+                    uploadBtn.innerHTML = '✓ Uploaded';
+                } else {
+                    throw new Error(data.message || 'Upload failed');
+                }
+            } catch (error) {
+                showStatus(uploadStatus, 'error', `❌ Upload failed: ${error.message}`);
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = 'Upload Document';
+            }
+        });
+
+        // Generate presentation
+        const generateBtn = document.getElementById('generateBtn');
+        const generateStatus = document.getElementById('generateStatus');
+
+        generateBtn.addEventListener('click', async () => {
+            const topic = document.getElementById('topic').value.trim();
+            const language = document.getElementById('language').value;
+            const slides = document.getElementById('slides').value;
+            const tone = document.getElementById('tone').value;
+            const verbosity = document.getElementById('verbosity').value;
+            const instructions = document.getElementById('instructions').value.trim();
+
+            // Get selected data sources
+            const selectedSources = [];
+            const sourceCheckboxes = document.querySelectorAll('.checkbox-group input[type="checkbox"]:checked');
+            sourceCheckboxes.forEach(checkbox => {
+                selectedSources.push(checkbox.value);
+            });
+
+            if (!topic) {
+                showStatus(generateStatus, 'error', '❌ Please enter a topic or prompt');
+                return;
+            }
+
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<span class="spinner"></span>Generating...';
+            showStatus(generateStatus, 'info', 'Creating your presentation...');
+
+            try {
+                // Build custom instructions with data sources
+                let customInstructions = topic;
+                
+                // Add additional instructions if provided
+                if (instructions) {
+                    customInstructions += '\n\n' + instructions;
+                }
+                
+                // Add data sources if selected
+                if (selectedSources.length > 0) {
+                    const sourcesText = selectedSources.join(', ');
+                    customInstructions += '\n\nPlease use the following data sources: ' + sourcesText;
+                }
+
+                // Build payload
+                const payload = {
+                    language: language,
+                    template: 'default',
+                    fetch_images: true,
+                    tone: tone,
+                    verbosity: verbosity,
+                    custom_user_instructions: customInstructions
+                };
+
+                // Add slides if specified
+                if (slides) {
+                    payload.length = parseInt(slides);
+                }
+
+                // Add document UUID or plain text
+                if (uploadedDocumentUuid) {
+                    payload.document_uuids = [uploadedDocumentUuid];
+                    payload.use_document_images = true;
+                } else {
+                    payload.plain_text = topic;
+                }
+
+                // Generate presentation
+                const response = await fetch(`${BASE_URL}/presentation/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': API_KEY
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.task_id) {
+                    showStatus(generateStatus, 'info', `⏳ Task created: ${data.task_id}. Polling for completion...`);
+                    await pollTaskStatus(data.task_id);
+                } else {
+                    throw new Error(data.message || 'Generation failed');
+                }
+            } catch (error) {
+                showStatus(generateStatus, 'error', `❌ Generation failed: ${error.message}`);
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = 'Generate Presentation';
+            }
+        });
+
+        // Poll task status
+        async function pollTaskStatus(taskId) {
+            const maxAttempts = 60; // 5 minutes max
+            let attempts = 0;
+
+            const poll = async () => {
+                try {
+                    const response = await fetch(`${BASE_URL}/task_status/${taskId}`, {
+                        headers: {
+                            'X-API-Key': API_KEY
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (data.task_status === 'SUCCESS') {
+                        const downloadUrl = data.task_result.url;
+                        showStatus(generateStatus, 'success', 
+                            `🎉 Presentation ready! <br><a href="${downloadUrl}" class="download-link" target="_blank">Download Presentation</a>`
+                        );
+                        generateBtn.disabled = false;
+                        generateBtn.innerHTML = 'Generate Presentation';
+                    } else if (data.task_status === 'FAILURE') {
+                        throw new Error('Task failed');
+                    } else {
+                        attempts++;
+                        if (attempts < maxAttempts) {
+                            showStatus(generateStatus, 'info', `⏳ Processing... (${attempts * 5}s elapsed)`);
+                            setTimeout(poll, 5000); // Poll every 5 seconds
+                        } else {
+                            throw new Error('Timeout: Task took too long');
+                        }
+                    }
+                } catch (error) {
+                    showStatus(generateStatus, 'error', `❌ Error: ${error.message}`);
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = 'Generate Presentation';
+                }
+            };
+
+            poll();
+        }
+
+        // Helper functions
+        function showStatus(element, type, message) {
+            element.className = `status-box ${type}`;
+            element.innerHTML = message;
+            element.style.display = 'block';
+        }
+
+        function getMimeType(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const mimeTypes = {
+                'pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                'ppt': 'application/vnd.ms-powerpoint',
+                'pdf': 'application/pdf',
+                'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'doc': 'application/msword'
+            };
+            return mimeTypes[ext] || 'application/octet-stream';
+        }
+
+        // ========== EDIT PRESENTATION FEATURE ==========
+        
+        let editPptxFile = null;
+
+        // Edit file upload handling
+        const editFileInput = document.getElementById('editFileInput');
+        const editFileName = document.getElementById('editFileName');
+        
+        editFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                editPptxFile = e.target.files[0];
+                editFileName.textContent = `Selected: ${editPptxFile.name}`;
+                editFileName.style.display = 'block';
+            } else {
+                editPptxFile = null;
+                editFileName.style.display = 'none';
+            }
+        });
+
+        // Add replacement button
+        const addReplacementBtn = document.getElementById('addReplacementBtn');
+        const replacementsContainer = document.getElementById('replacementsContainer');
+
+        addReplacementBtn.addEventListener('click', () => {
+            const newReplacement = document.createElement('div');
+            newReplacement.className = 'replacement-item';
+            newReplacement.innerHTML = `
+                <input type="text" class="shape-name" placeholder="Shape Name (e.g., TARGET_TITLE)" style="width: 48%; display: inline-block; margin-right: 2%;">
+                <input type="text" class="shape-content" placeholder="New Content" style="width: 48%; display: inline-block;">
+            `;
+            replacementsContainer.appendChild(newReplacement);
+        });
+
+        // Edit presentation
+        const editBtn = document.getElementById('editBtn');
+        const editStatus = document.getElementById('editStatus');
+
+        editBtn.addEventListener('click', async () => {
+            if (!editPptxFile) {
+                showStatus(editStatus, 'error', '❌ Please upload a PPTX file to edit');
+                return;
+            }
+
+            // Collect all replacements
+            const replacements = [];
+            const replacementItems = document.querySelectorAll('.replacement-item');
+            
+            replacementItems.forEach(item => {
+                const shapeName = item.querySelector('.shape-name').value.trim();
+                const content = item.querySelector('.shape-content').value.trim();
+                
+                if (shapeName && content) {
+                    replacements.push({
+                        shape_name: shapeName,
+                        content: content
+                    });
+                }
+            });
+
+            if (replacements.length === 0) {
+                showStatus(editStatus, 'error', '❌ Please add at least one replacement with both shape name and content');
+                return;
+            }
+
+            editBtn.disabled = true;
+            editBtn.innerHTML = '<span class="spinner"></span>Editing...';
+            showStatus(editStatus, 'info', 'Editing presentation...');
+
+            try {
+                const formData = new FormData();
+                formData.append('pptx_file', editPptxFile);
+                
+                const config = {
+                    replacements: replacements
+                };
+                
+                formData.append('config', JSON.stringify(config));
+
+                const response = await fetch(`${BASE_URL}/presentation/edit`, {
+                    method: 'POST',
+                    headers: {
+                        'X-API-Key': API_KEY
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.url) {
+                    showStatus(editStatus, 'success', 
+                        `🎉 Presentation edited successfully! <br><a href="${data.url}" class="download-link" target="_blank">Download Edited Presentation</a>`
+                    );
+                } else {
+                    throw new Error(data.message || data.detail || 'Edit failed');
+                }
+            } catch (error) {
+                showStatus(editStatus, 'error', `❌ Edit failed: ${error.message}`);
+            } finally {
+                editBtn.disabled = false;
+                editBtn.innerHTML = 'Edit Presentation';
+            }
+        });
+    </script>
+</body>
+</html>
